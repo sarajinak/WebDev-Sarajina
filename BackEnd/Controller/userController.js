@@ -1,20 +1,22 @@
-const { createUser, existingUser,getAllUser, getUserById, DeleteUserById, UpdateUser,searchUser } = require("../model/userModel");
+const { createUser, existingUser,getAllUser, getUserById, DeleteUserById, UpdateUser,searchUser,ResetToken,getUserByResetToken,updatePasswordAndClearToken} = require("../model/userModel");
 const bcrypt= require("bcrypt");
+const crypto = require("crypto");
 const JWT= require("jsonwebtoken");
-const addUser = async (req, res) => {
+const nodemailer = require("nodemailer");
 
+const addUser = async (req, res) => {
   try {
     console.log(req.body)
-    const { name, email, password } = req.body;
-    const image= req.file ? req.file.filename: null;
+    const {email, password } = req.body;
+    //const image= req.file ? req.file.filename: null;
 
-    if (!name || !email || !password) {
+    if (!email || !password) {
       return res.json({
         message: "field empty",
       });
     }
     const hashPassword= await bcrypt.hash(password, 10);
-    const user = await createUser(name, email, hashPassword, image);
+    const user = await createUser(email, hashPassword);
     if (user) {
       res.json({
         message: "Created Successfully",
@@ -68,6 +70,87 @@ const login = async (req, res) => {
     });
   }
 };
+
+const forgotPassword = async (req, res) => {
+  try {
+    const {email} = req.body;
+    if (!email) {
+      return res.status(400).json({ message: "Email is required" });
+    }
+
+    const user = await existingUser(email);
+    if (!user) {
+      return res.status(404).json({ message: "User with this email does not exist" });
+    }
+
+    const resetToken = crypto.randomBytes(32).toString("hex");
+    const tokenExpires = new Date(Date.now() + 15 * 60 * 1000); 
+    
+    await ResetToken(user.user_id, resetToken, tokenExpires);
+    const resetLink = `http://localhost:5173/reset-password/${resetToken}`;    
+    console.log("RESET LINK:", resetLink);
+
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
+      },
+    });
+    const mailOptions = {
+      from: process.env.EMAIL_USER,
+      to: email,
+      subject: "Password Reset Request",
+      html: `
+        <h3>Password Reset</h3>
+        <p>You requested to reset your password. Click the link below to set a new one:</p>
+        <a href="${resetLink}" target="_blank" style="padding: 10px 15px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px; display: inline-block;">Reset Password</a>
+        <p>This link expires in 15 minutes.</p>
+      `,
+    };
+    await transporter.sendMail(mailOptions);
+
+    return res.status(200).json({
+      message: "Reset link sent successfully!",
+    });
+  } catch (e) {
+    console.error("SERVER ERROR IN FORGOT PASSWORD:", e);
+    return res.status(500).json({
+      message: "Failed to send link",
+      e: e.message,
+    });
+  }
+};
+const resetPassword = async (req, res) => {
+  try {
+    const { token } = req.params;
+    const { password } = req.body;
+
+    if (!password) {
+      return res.status(400).json({ message: "New password is required" });
+    }
+    const user = await getUserByResetToken(token);
+
+    if (!user) {
+      return res.status(400).json({ 
+        message: "Invalid or expired password reset link" 
+      });
+    }
+    const hashPassword = await bcrypt.hash(password, 10);
+    await updatePasswordAndClearToken(user.user_id, hashPassword);
+
+    return res.status(200).json({
+      message: "Password reset successful! You can now log in.",
+    });
+  } catch (e) {
+    console.error("SERVER ERROR IN RESET PASSWORD:", e);
+    return res.status(500).json({
+      message: "Failed to reset password",
+      e: e.message,
+    });
+  }
+};
+
 const getUsers= async(req,res)=>{
       try{
         const {search}= req.query;
@@ -151,15 +234,15 @@ const DeleteUserByIdDB= async(req,res)=>{
 const UpdateUserDB = async (req, res) => {
   try {
     const { id } = req.params;
-    const { name, email, password } = req.body;
-    const image = req.file.filename || null;
-    if (!name || !email || !password) {
+    const {email, password } = req.body;
+    //const image = req.file.filename || null;
+    if (!email || !password) {
       return res.status(400).json({
-        message: "filled empty",
+        message: "field empty",
       });
     }
     const hashpassword = await bcrypt.hash(password, 10);
-    const user = await UpdateUser(id, name, email, hashpassword, image);
+    const user = await UpdateUser(id,email, hashpassword);
 
     res.status(200).json({
       message: "updated successfully",
@@ -172,4 +255,4 @@ const UpdateUserDB = async (req, res) => {
     });
   }
 };
-module.exports = { addUser, login, getAllUserFromTheDB,getUserByIdDB, DeleteUserByIdDB,UpdateUserDB, getUsers};
+module.exports = { addUser, login,forgotPassword, getAllUserFromTheDB,getUserByIdDB, DeleteUserByIdDB,UpdateUserDB, getUsers,resetPassword};

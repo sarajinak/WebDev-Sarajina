@@ -1,0 +1,155 @@
+.registerBackground {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: #eadfd8; 
+  font-family: 'Georgia', serif;
+  box-sizing: border-box;
+}
+
+.registerCard {
+  display: flex;
+  width: 100%;
+  max-width: 820px;
+  min-height: 460px;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+  background-color: #6d8368;
+}
+
+.registerLogo {
+  flex: 1;
+  background-color: #6d8368;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+}
+
+.brewLogo {
+  width: 190px !important;
+  height: auto !important;
+  object-fit: contain !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  clip-path: none !important;
+}
+
+.registerLogo .title {
+  font-size: 2.8rem;
+  font-weight: 400;
+  color: #ffffff;
+  margin-top: 0.5rem;
+  margin-bottom: 0;
+  letter-spacing: 0.5px;
+}
+
+.registerForm {
+  flex: 1.15;
+  background-color: #93a790;
+  border-radius: 28px; 
+  padding: 2.5rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.formTitle {
+  font-size: 1.7rem;
+  color: #332d29;
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+  text-align: center;
+  font-weight: 600;
+}
+
+.registerBox {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.inputBox {
+  display: flex;
+  flex-direction: column;
+}
+
+.inputBox label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #38332f;
+  margin-bottom: 0.3rem;
+}
+
+.inputBox input {
+  background-color: #d8d8d8;
+  border: none;
+  border-radius: 8px;
+  padding: 0.65rem 1rem;
+  font-size: 1rem;
+  color: #2b2b2b;
+  outline: none;
+  font-family: inherit;
+}
+
+.inputBox input:focus {
+  box-shadow: 0 0 0 2px #6d8368;
+}
+
+.register-btn {
+  margin-top: 0.8rem;
+  background-color: #63775e;
+  color: #352e2a;
+  font-family: 'Georgia', serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  padding: 0.65rem;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  transition: background-color 0.2s, transform 0.1s;
+}
+
+.register-btn:hover {
+  background-color: #556850;
+  color: #ffffff;
+}
+
+.register-btn:active {
+  transform: translateY(1px);
+}
+
+.loginLink {
+  text-align: center;
+  margin-top: 1.2rem;
+  margin-bottom: 0;
+  font-size: 0.85rem;
+  color: #38332f;
+}
+
+.login-link {
+  color: #2a2522;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.login-link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .registerCard {
+    flex-direction: column;
+    margin: 1.5rem;
+  }
+  .registerForm {
+    border-radius: 0 0 28px 28px;
+  }
+}
